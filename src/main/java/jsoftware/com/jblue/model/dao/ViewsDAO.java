@@ -98,8 +98,8 @@ public class ViewsDAO extends AbstractDAO {
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     UserTypeDTO o = new UserTypeDTO();
-                    o.put("id", rs.getString("ID_TIPO_USUARIO"));
-                    o.put("user_type", rs.getString("TIPO_USUARIO"));
+                    o.setId(rs.getInt("ID_TIPO_USUARIO"));
+                    o.setDescription(rs.getString("TIPO_USUARIO"));
                     model.addElement(o);
                 }
             }
@@ -109,7 +109,7 @@ public class ViewsDAO extends AbstractDAO {
 
     public Optional<WaterIntakeUserPaymentDTO> get(JDBConnection connection, int id_toma) throws SQLException {
         String query = """
-                    SELECT * FROM vww_wki_pym WHERE ID_TOMA = ?;
+                    SELECT * FROM vww_wki_pym WHERE ID_TOMA = ? ORDER BY ULT_AÑO_PAGADO DESC;
                    """;
 
         try (PreparedStatement ps = connection.getNewPreparedStatement(query)) {

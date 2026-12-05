@@ -115,11 +115,11 @@ public class BlockedValuesDAO extends AbstractDAO {
 
         try (Connection conn = connection.getConnection(); PreparedStatement pstmt = conn.prepareStatement(query)) {
             pstmt.setString(1, usr.getEmail());
-            pstmt.setString(2, usr.getPhoneNumber1());
-            pstmt.setString(3, usr.getPhoneNumber2());
+            pstmt.setString(2, usr.getPhone_number1());
+            pstmt.setString(3, usr.getPhone_number2());
             pstmt.setString(4, usr.getRfc());
             pstmt.setString(5, usr.getCurp());
-            pstmt.setString(6, usr.getId());
+            pstmt.setInt(6, usr.getId());
             pstmt.setString(7, usr.getCurp());
             try (ResultSet rs = pstmt.executeQuery()) {
                 if (rs.next()) {

@@ -8,13 +8,12 @@ import java.io.Serializable;
 import java.sql.SQLException;
 import java.util.List;
 import jsoftware.com.jutil.db.JDBConnection;
-import jsoftware.com.jutil.model.dto.DtoMapModel;
 
 /**
  *
  * @author juanp
  */
-public interface ListComponentDAO<T extends DtoMapModel> extends Serializable {
+public interface ListComponentDAO<T> extends Serializable {
 
     public List<T> getList(JDBConnection connection) throws SQLException, Exception;
 }

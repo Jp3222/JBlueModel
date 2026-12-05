@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import jsoftware.com.jblue.model.dto.ProcessDTO;
+import jsoftware.com.jblue.utils.FuncDAO;
 import jsoftware.com.jutil.db.JDBConnection;
 import jsoftware.com.jutil.model.AbstractDAO;
 
@@ -93,7 +94,7 @@ public class ProcessDAO extends AbstractDAO {
                             employee_valid = NULL, 
                             date_valid = NULL,  
                             current_db_user = CURRENT_USER, 
-                            status = 5, 
+                            status = 16, 
                             last_employee_update = ?,
                             date_end = CURRENT_TIMESTAMP
                         WHERE id = ?
@@ -192,7 +193,7 @@ public class ProcessDAO extends AbstractDAO {
         String sql = """
                         UPDATE pro_process SET
                             administration_end = ?,
-                            status = 5,
+                            status = 15,
                             current_db_user = CURRENT_USER, 
                             last_employee_update = ?,
                             date_end = CURRENT_TIMESTAMP
@@ -287,22 +288,22 @@ public class ProcessDAO extends AbstractDAO {
         dto.setProcess_type(rs.getInt("process_type"));
 
         dto.setEmployee_start(rs.getInt("employee_start"));
-        dto.setDate_start(toLocalDateTime(rs.getTimestamp("date_start")));
+        dto.setDate_start(FuncDAO.getLocalDateTime(rs.getTimestamp("date_start")));
 
         dto.setEmployee_valid(rs.getInt("employee_valid"));
-        dto.setDate_valid(toLocalDateTime(rs.getTimestamp("date_valid")));
+        dto.setDate_valid(FuncDAO.getLocalDateTime(rs.getTimestamp("date_valid")));
 
         dto.setEmployee_mov(rs.getInt("employee_mov"));
-        dto.setDate_mov(toLocalDateTime(rs.getTimestamp("date_mov")));
+        dto.setDate_mov(FuncDAO.getLocalDateTime(rs.getTimestamp("date_mov")));
 
         dto.setEmployee_payment(rs.getInt("employee_payment"));
-        dto.setDate_payment(toLocalDateTime(rs.getTimestamp("date_payment")));
+        dto.setDate_payment(FuncDAO.getLocalDateTime(rs.getTimestamp("date_payment")));
 
         dto.setEmployee_finalize(rs.getInt("employee_finalize"));
-        dto.setDate_finalize(toLocalDateTime(rs.getTimestamp("date_finalize")));
+        dto.setDate_finalize(FuncDAO.getLocalDateTime(rs.getTimestamp("date_finalize")));
 
         dto.setEmployee_print(rs.getInt("employee_print"));
-        dto.setDate_print(toLocalDateTime(rs.getTimestamp("date_print")));
+        dto.setDate_print(FuncDAO.getLocalDateTime(rs.getTimestamp("date_print")));
 
         dto.setAdministration_start_id(rs.getInt("administration_start_id"));
         dto.setAdministration_end_id(rs.getInt("administration_end_id"));
@@ -312,22 +313,10 @@ public class ProcessDAO extends AbstractDAO {
         dto.setOffice_id(rs.getInt("office_id"));
         dto.setLast_employee_update(rs.getInt("last_employee_update"));
 
-        dto.setDate_update(toLocalDateTime(rs.getTimestamp("date_update")));
-        dto.setDate_register(toLocalDateTime(rs.getTimestamp("date_register")));
-        dto.setDate_end(toLocalDateTime(rs.getTimestamp("date_end")));
+        dto.setDate_update(FuncDAO.getLocalDateTime(rs.getTimestamp("date_update")));
+        dto.setDate_register(FuncDAO.getLocalDateTime(rs.getTimestamp("date_register")));
+        dto.setDate_end(FuncDAO.getLocalDateTime(rs.getTimestamp("date_end")));
         return dto;
-    }
-
-    private void setTimestampOrNull(PreparedStatement pstmt, int index, LocalDateTime value) throws SQLException {
-        if (value != null) {
-            pstmt.setTimestamp(index, Timestamp.valueOf(value));
-        } else {
-            pstmt.setNull(index, Types.TIMESTAMP);
-        }
-    }
-
-    private LocalDateTime toLocalDateTime(Timestamp timestamp) {
-        return timestamp != null ? timestamp.toLocalDateTime() : null;
     }
 
 }

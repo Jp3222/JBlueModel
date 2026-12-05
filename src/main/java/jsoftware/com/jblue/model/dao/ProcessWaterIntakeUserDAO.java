@@ -34,11 +34,11 @@ public class ProcessWaterIntakeUserDAO extends AbstractDAO {
                        VALUES (?,?,?,?,?)
                        """;
         try (PreparedStatement ps = connection.getNewPreparedStatement(query, PreparedStatement.RETURN_GENERATED_KEYS)) {
-            ps.setString(1, dto.getProcessId());
-            ps.setString(2, dto.getSequence());
-            ps.setString(3, dto.getProcessType());
-            ps.setString(4, dto.getStatus());
-            ps.setString(5, dto.getLastEmployeeUpdate());
+            ps.setInt(1, dto.getProcess_id());
+            ps.setInt(2, dto.getSequence());
+            ps.setInt(3, dto.getProcess_type());
+            ps.setInt(4, dto.getStatus());
+            ps.setInt(5, dto.getLast_employee_update());
             int affected_row = ps.executeUpdate();
             if (affected_row != 1) {
                 throw new CorruptInsertionException();
@@ -47,9 +47,8 @@ public class ProcessWaterIntakeUserDAO extends AbstractDAO {
                 if (!rs.next()) {
                     throw new KeyNotGenerateException();
                 }
-
                 // FLUJO JBLUE: Enriquecimiento dinámico del DTO tras el éxito de la operación
-                dto.put("id", rs.getString(1));
+                dto.setId(rs.getInt(1));
             }
         }
         return res;
@@ -65,10 +64,10 @@ public class ProcessWaterIntakeUserDAO extends AbstractDAO {
                        WHERE sequence = ?
                        """;
         try (PreparedStatement ps = connection.getNewPreparedStatement(query, PreparedStatement.RETURN_GENERATED_KEYS)) {
-            ps.setString(1, dto.getUserId());
-            ps.setString(2, dto.getStatus());
-            ps.setString(3, dto.getLastEmployeeUpdate());
-            ps.setString(4, dto.getSequence());
+            ps.setInt(1, dto.getUser_id());
+            ps.setInt(2, dto.getStatus());
+            ps.setInt(3, dto.getLast_employee_update());
+            ps.setInt(4, dto.getSequence());
             int affected_row = ps.executeUpdate();
             if (affected_row != 1) {
                 throw new CorruptUpdateException("FOLIO : %s CORRUPTO".formatted(dto.getSequence()));
@@ -88,10 +87,10 @@ public class ProcessWaterIntakeUserDAO extends AbstractDAO {
                        WHERE sequence = ?
                        """;
         try (PreparedStatement ps = connection.getNewPreparedStatement(query, PreparedStatement.RETURN_GENERATED_KEYS)) {
-            ps.setString(1, dto.getDocumentId());
-            ps.setString(2, dto.getStatus());
-            ps.setString(3, dto.getLastEmployeeUpdate());
-            ps.setString(4, dto.getSequence());
+            ps.setInt(1, dto.getDocument_id());
+            ps.setInt(2, dto.getStatus());
+            ps.setInt(3, dto.getLast_employee_update());
+            ps.setInt(4, dto.getSequence());
             int affected_row = ps.executeUpdate();
             if (affected_row != 1) {
                 throw new CorruptUpdateException("FOLIO : %s CORRUPTO".formatted(dto.getSequence()));
@@ -111,10 +110,10 @@ public class ProcessWaterIntakeUserDAO extends AbstractDAO {
                        WHERE sequence = ?
                        """;
         try (PreparedStatement ps = connection.getNewPreparedStatement(query, PreparedStatement.RETURN_GENERATED_KEYS)) {
-            ps.setString(1, dto.getWaterIntakeUserId());
-            ps.setString(2, dto.getStatus());
-            ps.setString(3, dto.getLastEmployeeUpdate());
-            ps.setString(4, dto.getSequence());
+            ps.setInt(1, dto.getWater_intake_user_id());
+            ps.setInt(2, dto.getStatus());
+            ps.setInt(3, dto.getLast_employee_update());
+            ps.setInt(4, dto.getSequence());
             int affected_row = ps.executeUpdate();
             if (affected_row != 1) {
                 throw new CorruptUpdateException("FOLIO : %s CORRUPTO".formatted(dto.getSequence()));
@@ -134,10 +133,10 @@ public class ProcessWaterIntakeUserDAO extends AbstractDAO {
                        WHERE sequence = ?
                        """;
         try (PreparedStatement ps = connection.getNewPreparedStatement(query, PreparedStatement.RETURN_GENERATED_KEYS)) {
-            ps.setString(1, dto.getPaymentId());
-            ps.setString(2, dto.getStatus());
-            ps.setString(3, dto.getLastEmployeeUpdate());
-            ps.setString(4, dto.getSequence());
+            ps.setInt(1, dto.getPayment_id());
+            ps.setInt(2, dto.getStatus());
+            ps.setInt(3, dto.getLast_employee_update());
+            ps.setInt(4, dto.getSequence());
             int affected_row = ps.executeUpdate();
             if (affected_row != 1) {
                 throw new CorruptUpdateException("FOLIO : %s CORRUPTO".formatted(dto.getSequence()));

@@ -3,9 +3,11 @@ package jsoftware.com.jblue.model.dao;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Types;
+import java.sql.Timestamp;
 import jsoftware.com.jblue.model.dto.AddressDTO;
 import jsoftware.com.jblue.model.exp.imp.CorruptInsertionException;
+import jsoftware.com.jblue.model.exp.imp.KeyNotGenerateException;
+import jsoftware.com.jblue.utils.FuncDAO;
 import jsoftware.com.jutil.db.JDBConnection;
 import jsoftware.com.jutil.model.AbstractDAO;
 
@@ -25,70 +27,36 @@ public class AddressDAO extends AbstractDAO {
         super(flag_dev_log, name_module);
     }
 
-    public boolean insert(JDBConnection connection, AddressDTO dto) throws SQLException, CorruptInsertionException {
+    public boolean insert(JDBConnection connection, AddressDTO dto) throws SQLException, CorruptInsertionException, KeyNotGenerateException {
         boolean success = false;
         String query = "INSERT INTO usr_address ("
-                + "user_id, street1_id, street2_id, inside_number, outside_number, "
+                + "user_id, colony_id, street1_id, street2_id, inside_number, outside_number, "
                 + "is_owner, observation, employee_id, office_id, status"
                 + ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
-
         try (PreparedStatement ps = connection.getNewPreparedStatement(query, PreparedStatement.RETURN_GENERATED_KEYS)) {
-
-            ps.setInt(1, Integer.parseInt(dto.getUserId()));
-            ps.setInt(2, Integer.parseInt(dto.getStreet1Id()));
-
-            // 1. Calle 2 (Opcional - Esquina)
-            String street2Str = dto.getStreet2Id();
-            if (street2Str == null || street2Str.trim().isEmpty() || street2Str.equalsIgnoreCase("N/A")) {
-                ps.setNull(3, Types.INTEGER);
-            } else {
-                ps.setInt(3, Integer.parseInt(street2Str));
-            }
-
-            ps.setString(4, dto.getInsideNumber());
-
-            // 2. Número Exterior (Opcional)
-            String outsideStr = dto.getOutsideNumber();
-            if (outsideStr == null || outsideStr.trim().isEmpty()) {
-                ps.setNull(5, Types.VARCHAR);
-            } else {
-                ps.setString(5, outsideStr);
-            }
-
-            // 3. Validación de Propietario (0 o 1)
-            ps.setInt(6, Integer.parseInt(dto.getIsOwner()));
-
-            // 4. Observación de la Relación de Propiedad (Opcional si es dueño)
-            String observationStr = dto.getObservation();
-            if (observationStr == null || observationStr.trim().isEmpty() || observationStr.equalsIgnoreCase("N/A")) {
-                ps.setNull(7, Types.VARCHAR);
-            } else {
-                ps.setString(7, observationStr);
-            }
-
-            // 5. Datos de Control Operativo
-            ps.setInt(8, Integer.parseInt(dto.getEmployeeId()));
-            ps.setInt(9, Integer.parseInt(dto.getOfficeId()));
-            ps.setInt(10, Integer.parseInt(dto.getStatus()));
-
+            ps.setInt(1, dto.getUser_id());
+            ps.setInt(2, dto.getColony_id());
+            ps.setInt(3, dto.getStreet1_id());
+            FuncDAO.setIntNull(ps, 4, dto.getStreet2_id());
+            FuncDAO.setStringNull(ps, 5, dto.getInside_number());
+            FuncDAO.setStringNull(ps, 6, dto.getOutside_number());
+            ps.setBoolean(7, dto.isIs_owner());
+            ps.setString(8, dto.getObservation());
+            ps.setInt(9, dto.getEmployee_id());
+            ps.setInt(10, dto.getOffice_id());
+            ps.setInt(11, dto.getStatus());
             int rowsAffected = ps.executeUpdate();
-
-            if (rowsAffected == 0) {
-                throw new CorruptInsertionException();
-            } else if (rowsAffected > 1) {
+            if (rowsAffected != 1) {
                 throw new CorruptInsertionException();
             }
             try (ResultSet rs = ps.getGeneratedKeys()) {
                 if (rs.next()) {
-                    success = true;
-                    dto.put("id", rs.getString(1));
+                    throw new KeyNotGenerateException();
                 }
+                success = true;
+                dto.setId(rs.getInt("id"));
             }
-
-        } catch (SQLException | CorruptInsertionException e) {
-            throw e;
         }
-
         return success;
     }
 
@@ -119,8 +87,8 @@ public class AddressDAO extends AbstractDAO {
                 + "FROM usr_address "
                 + "WHERE user_id = ? AND street1_id = ? AND inside_number = ? ";
 
-        String street2Str = dto.getStreet2Id();
-        boolean hasStreet2 = !(street2Str == null || street2Str.trim().isEmpty() || street2Str.equalsIgnoreCase("N/A"));
+        int street2Str = dto.getStreet2_id();
+        boolean hasStreet2 = street2Str != -1;
         // Ajustamos dinámicamente el query para evaluar de forma correcta el estado NULL de la calle esquina
         if (hasStreet2) {
             query += "AND street2_id = ?";
@@ -129,21 +97,22 @@ public class AddressDAO extends AbstractDAO {
         }
         try (PreparedStatement ps = connection.getNewPreparedStatement(query)) {
             // 1. Inyección de parámetros base para el filtro
-            ps.setInt(1, Integer.parseInt(dto.getUserId()));
-            ps.setInt(2, Integer.parseInt(dto.getStreet1Id()));
-            ps.setString(3, dto.getInsideNumber());
+            ps.setInt(1, dto.getUser_id());
+            ps.setInt(2, dto.getStreet1_id());
+            ps.setString(3, dto.getInside_number());
             if (hasStreet2) {
-                ps.setInt(4, Integer.parseInt(street2Str));
+                ps.setInt(4, street2Str);
             }
             // 2. Ejecución y lectura de datos
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
                     isRegistered = true;
                     // 3. ENRIQUECIMIENTO DEL DTO: Mapeo manual de campos recuperados hacia Strings
-                    dto.put("id", String.valueOf(rs.getInt("id")));
-                    dto.put("status", String.valueOf(rs.getInt("status")));
-                    dto.put("office_id", String.valueOf(rs.getInt("office_id")));
-                    dto.put("date_register", rs.getString("date_register"));
+                    dto.setId(rs.getInt("id"));
+                    dto.setStatus(rs.getInt("status"));
+                    dto.setOffice_id(rs.getInt("office_id"));
+                    Timestamp o = rs.getTimestamp("date_register");
+                    dto.setDate_register(o == null ? null : o.toLocalDateTime());
                 }
             }
 

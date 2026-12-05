@@ -4,29 +4,83 @@
  */
 package jsoftware.com.jblue.model.dto;
 
+import java.io.Serializable;
+
 /**
  *
  * @author juanp
  */
-public class UserTypeDTO extends AuditableObjectMap {
+public class UserTypeDTO implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    public UserTypeDTO() {
-        super(5);
+    private int id;
+    private String description;
+    private String description_long;
+    private int status;
+    private int date_update;
+    private int date_register;
+    private int date_end;
+
+    public int getId() {
+        return id;
     }
 
-    public String getUserType() {
-        return get("user_type").toString();
+    public void setId(int id) {
+        this.id = id;
     }
 
-    public String getDescriptionLong() {
-        return get("description_long").toString();
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public String getDescription_long() {
+        return description_long;
+    }
+
+    public void setDescription_long(String description_long) {
+        this.description_long = description_long;
+    }
+
+    public int getStatus() {
+        return status;
+    }
+
+    public void setStatus(int status) {
+        this.status = status;
+    }
+
+    public int getDate_update() {
+        return date_update;
+    }
+
+    public void setDate_update(int date_update) {
+        this.date_update = date_update;
+    }
+
+    public int getDate_register() {
+        return date_register;
+    }
+
+    public void setDate_register(int date_register) {
+        this.date_register = date_register;
+    }
+
+    public int getDate_end() {
+        return date_end;
+    }
+
+    public void setDate_end(int date_end) {
+        this.date_end = date_end;
     }
 
     @Override
     public String toString() {
-        return getUserType();
+        return getDescription();
     }
 
 }

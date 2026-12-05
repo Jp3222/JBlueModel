@@ -8,6 +8,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
+import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.List;
 import jsoftware.com.jblue.model.dto.WaterIntakeDTO;
@@ -24,25 +25,25 @@ public class WaterIntakeDAO extends AbstractDAO implements ListComponentDAO<Wate
         super(flag_dev_log, name_module);
     }
 
-    public int insert(JDBConnection connection, WaterIntakeDTO dto) throws SQLException {
-        int generated_id = -1;
+    public boolean insert(JDBConnection connection, WaterIntakeDTO dto) throws SQLException {
         boolean res = false;
         String query = """
                            INSERT INTO wki_water_intakes
-                           (cost_procedure, last_process, water_intake_type, street1, street2, 
-                           location, description, status, last_employee_update)
+                           (sequence, sys_number, serial_number_fisical, observation, 
+                            water_intake_type, address_id, location_description, 
+                            status, last_employee_update)
                            VALUES(?,?,?,?,?,?,?,?,?)
                            """;
         try (PreparedStatement ps = connection.getNewPreparedStatement(query, PreparedStatement.RETURN_GENERATED_KEYS)) {
-            ps.setString(1, dto.getCostProcedure());
-            ps.setString(2, dto.getLastProcess());
-            ps.setString(3, dto.getWaterIntakeType());
-            ps.setString(4, dto.getStreet1());
-            ps.setString(5, dto.getStreet2());
-            ps.setString(6, dto.getLocation());
-            ps.setString(7, dto.getDescription());
+            ps.setInt(1, dto.getSequence());
+            ps.setString(2, dto.getSys_number());
+            ps.setString(3, dto.getSerial_number_fisical());
+            ps.setString(4, dto.getObservation());
+            ps.setInt(5, dto.getAddress_id());
+            ps.setString(6, dto.getLocation_description());
+            ps.setInt(7, dto.getStatus());
             ps.setInt(8, dto.getStatus());
-            ps.setString(9, dto.getLastEmployeeUpdate());
+            ps.setInt(9, dto.getLast_employee_update());
             res = ps.executeUpdate() > 0;
             if (!res) {
                 throw new SQLException("INSERT CORRUPTO");
@@ -51,17 +52,17 @@ public class WaterIntakeDAO extends AbstractDAO implements ListComponentDAO<Wate
                 if (!rs.next()) {
                     throw new SQLException("LLAVE NO GENERADA");
                 }
-                generated_id = rs.getInt(1);
+                int generated_id = rs.getInt(1);
                 res = generated_id > 0;
                 if (!res) {
                     throw new SQLException("LLAVE GENERADA CORRUPTA");
                 }
-                dto.getMap().put("id", String.valueOf(generated_id));
+                dto.setId(generated_id);
             }
         } catch (SQLException ex) {
             throw ex;
         }
-        return generated_id;
+        return res;
     }
 
     public boolean updateStatus(JDBConnection connection, WaterIntakeDTO dto) throws Exception {
@@ -75,8 +76,8 @@ public class WaterIntakeDAO extends AbstractDAO implements ListComponentDAO<Wate
                        """;
         try (PreparedStatement ps = connection.getNewPreparedStatement(query)) {
             ps.setInt(1, dto.getStatus());
-            ps.setString(2, dto.getLastEmployeeUpdate());
-            ps.setString(3, dto.getId());
+            ps.setInt(2, dto.getLast_employee_update());
+            ps.setInt(3, dto.getId());
             int rows_afected = ps.executeUpdate();
             res = rows_afected > 0;
             if (!res) {
@@ -108,10 +109,7 @@ public class WaterIntakeDAO extends AbstractDAO implements ListComponentDAO<Wate
                 }
 
                 while (rs.next()) {
-                    WaterIntakeDTO o = new WaterIntakeDTO();
-                    for (String field_name : fields) {
-                        o.getMap().put(field_name, rs.getString(field_name));
-                    }
+                    WaterIntakeDTO o = build(rs);
                     list.add(o);
                 }
 
@@ -123,6 +121,29 @@ public class WaterIntakeDAO extends AbstractDAO implements ListComponentDAO<Wate
             }
         }
         return list;
+    }
+
+    public WaterIntakeDTO build(ResultSet rs) throws SQLException {
+        WaterIntakeDTO dto = new WaterIntakeDTO();
+        dto.setId(rs.getInt("id"));
+        dto.setSequence(rs.getInt("id"));
+        dto.setSys_number(rs.getString("id"));
+        dto.setSerial_number_fisical(rs.getString("id"));
+        dto.setObservation(rs.getString("id"));
+        dto.setWater_intake_type(rs.getInt("id"));
+        dto.setAddress_id(rs.getInt("id"));
+        dto.setLocation_description(rs.getString("id"));
+        dto.setStatus(rs.getInt("id"));
+        dto.setLast_employee_update(rs.getInt("id"));
+        Timestamp a = rs.getTimestamp("id");
+        dto.setDate_update(a == null ? null : a.toLocalDateTime());
+
+        Timestamp b = rs.getTimestamp("id");
+        dto.setDate_register(b == null ? null : b.toLocalDateTime());
+
+        Timestamp c = rs.getTimestamp("id");
+        dto.setDate_end(c == null ? null : c.toLocalDateTime());
+        return dto;
     }
 
 }

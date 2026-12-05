@@ -1,12 +1,7 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package jsoftware.com.jblue.model.dao;
 
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
-import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
@@ -15,6 +10,7 @@ import jsoftware.com.jutil.db.JDBConnection;
 import jsoftware.com.jutil.model.AbstractDAO;
 
 /**
+ * DAO para la consulta de tipos de usuario (usr_user_type).
  *
  * @author juanp
  */
@@ -22,33 +18,34 @@ public class UserTypeDAO extends AbstractDAO implements ListComponentDAO<UserTyp
 
     private static final long serialVersionUID = 1L;
 
+    private static final String BASE_COLUMNS
+            = "id, description, description_long, status, date_update, date_register, date_end";
+
     public UserTypeDAO(boolean flag_dev_log, String name_module) {
         super(flag_dev_log, name_module);
     }
 
     @Override
-    public List<UserTypeDTO> getList(JDBConnection connection) throws SQLException, Exception {
-        List<UserTypeDTO> list = new ArrayList<>(0);
-        String query = "SELECT * FROM usr_user_type WHERE status = 1";
+    public List<UserTypeDTO> getList(JDBConnection connection) throws SQLException {
+        List<UserTypeDTO> list = new ArrayList<>(10);
+        String query = "SELECT " + BASE_COLUMNS + " FROM usr_user_type WHERE status = 1";
         try (PreparedStatement ps = connection.getNewPreparedStatement(query); ResultSet rs = ps.executeQuery()) {
-            ResultSetMetaData md = rs.getMetaData();
-            String[] fields = new String[md.getColumnCount()];
-            for (int i = 0; i < fields.length; i++) {
-                fields[i] = md.getColumnLabel(i + 1);
-            }
-            UserTypeDTO dto;
-            list = new ArrayList<>(10);
             while (rs.next()) {
-                dto = new UserTypeDTO();
-                for (String i : fields) {
-                    dto.getMap().put(i, rs.getString(i));
-                }
-                list.add(dto);
+                list.add(mapRow(rs));
             }
-        } catch (Exception e) {
-            e.printStackTrace();
         }
         return list;
     }
 
+    private UserTypeDTO mapRow(ResultSet rs) throws SQLException {
+        UserTypeDTO dto = new UserTypeDTO();
+        dto.setId(rs.getInt("id"));
+        dto.setDescription(rs.getString("description"));
+        dto.setDescription_long(rs.getString("description_long"));
+        dto.setStatus(rs.getInt("status"));
+        dto.setDate_update(rs.getInt("date_update"));
+        dto.setDate_register(rs.getInt("date_register"));
+        dto.setDate_end(rs.getInt("date_end"));
+        return dto;
+    }
 }
