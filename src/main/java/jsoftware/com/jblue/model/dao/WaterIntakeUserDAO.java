@@ -501,7 +501,8 @@ public class WaterIntakeUserDAO extends AbstractDAO {
         String query = """
                             SELECT 
                                 id, 
-                                user_name 
+                                REPLACE(user_name,'_', ' ') AS user_name,
+                                last_month_paid
                             FROM 
                                 wki_user 
                             WHERE 
@@ -516,7 +517,8 @@ public class WaterIntakeUserDAO extends AbstractDAO {
                 while (rs.next()) {
                     WaterIntakeUserDTO dto = new WaterIntakeUserDTO();
                     dto.setId(rs.getInt("id"));
-                    dto.setUser_name(rs.getString("user_name"));
+                    boolean last_paid_month_12 = rs.getInt("last_month_paid") == 12;
+                    dto.setUser_name((last_paid_month_12 ? "AL CORRIENTE - " : "") + rs.getString("user_name"));
                     listaResultados.add(dto);
                 }
             }
