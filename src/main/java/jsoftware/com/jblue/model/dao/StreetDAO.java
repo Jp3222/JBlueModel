@@ -6,13 +6,11 @@ import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import jsoftware.com.jblue.model.dto.StreetDTO;
 import jsoftware.com.jblue.model.exp.DataAccesObjectException;
 import jsoftware.com.jblue.model.exp.imp.CorruptInsertionException;
-import jsoftware.com.jblue.model.exp.imp.CorruptUpdateException;
 import jsoftware.com.jblue.model.exp.imp.KeyNotGenerateException;
-import jsoftware.com.jblue.util.Func;
+import jsoftware.com.jblue.utils.FuncDAO;
 import jsoftware.com.jutil.db.JDBConnection;
 import jsoftware.com.jutil.model.AbstractDAO;
 
@@ -36,6 +34,10 @@ public class StreetDAO extends AbstractDAO implements ListComponentDAO<StreetDTO
 
     /**
      * Recupera el catálogo general de calles activas en el sistema.
+     * @param connection
+     * @param o
+     * @return 
+     * @throws java.sql.SQLException
      */
     @Override
     public List<StreetDTO> getList(JDBConnection connection) throws SQLException {
@@ -53,10 +55,7 @@ public class StreetDAO extends AbstractDAO implements ListComponentDAO<StreetDTO
             }
 
             while (rs.next()) {
-                StreetDTO dto = new StreetDTO();
-                for (String field : fields) {
-                    dto.getMap().put(field, rs.getString(field));
-                }
+                StreetDTO dto = setStreet(rs);
                 list.add(dto);
             }
         }
@@ -74,10 +73,10 @@ public class StreetDAO extends AbstractDAO implements ListComponentDAO<StreetDTO
         boolean res = false;
         String query = "INSERT INTO cat_street (street_name, colony_id, status, employee_last_update) VALUES (?, ?, 1, ?)";
         try (PreparedStatement ps = connection.getNewPreparedStatement(query, PreparedStatement.RETURN_GENERATED_KEYS)) {
-            ps.setString(1, dto.getStreetName());
-            ps.setString(2, dto.getColonyId());
-            ps.setString(3, dto.getStatus());
-            ps.setString(4, dto.getLastEmployeeUpdate());
+            ps.setString(1, dto.getStreet_name());
+            ps.setInt(2, dto.getColony_id());
+            ps.setInt(3, dto.getStatus());
+            ps.setInt(4, dto.getLast_employee_update());
             if (ps.executeUpdate() != PreparedStatement.EXECUTE_FAILED) {
                 throw new CorruptInsertionException();
             }
@@ -87,81 +86,11 @@ public class StreetDAO extends AbstractDAO implements ListComponentDAO<StreetDTO
                 }
                 int generated_id = gk.getInt(1);
                 // Enriquecimiento del DTO alineado a las reglas de JBlue
-                dto.put("id", String.valueOf(generated_id));
+                dto.setId(generated_id);
                 res = true;
             }
         }
         return res;
-    }
-
-    /**
-     * Modifica selectivamente los campos modificados en la vista Swing mediante
-     * mapeo por deltas.
-     */
-    public boolean update(JDBConnection connection, StreetDTO old_dto, StreetDTO new_dto) throws SQLException, CorruptUpdateException {
-        boolean res = false;
-        Map<String, Object> diff_map = Func.getChangedStringEntries(old_dto.getMap(), new_dto.getMap());
-
-        if (diff_map.isEmpty()) {
-            return true;
-        }
-
-        String query = getQueryUpdate(diff_map);
-
-        try (PreparedStatement ps = connection.getNewPreparedStatement(query)) {
-            int i = 1;
-            for (Map.Entry<String, Object> entry : diff_map.entrySet()) {
-                String key = entry.getKey();
-                String value = entry.getValue().toString();
-
-                // Control dinámico de tipos para evitar inyecciones corruptas de strings en llaves numéricas
-                if ("colony_id".equalsIgnoreCase(key)) {
-                    ps.setInt(i, Integer.parseInt(value));
-                } else {
-                    ps.setString(i, value);
-                }
-                i++;
-            }
-
-            // Inyectar el ID correspondiente al WHERE
-            ps.setInt(i, Integer.parseInt(new_dto.getId()));
-
-            res = ps.executeUpdate() > 0;
-            if (!res) {
-                throw new CorruptUpdateException("MODIFICACIÓN CORRUPTA: El registro no existe o su estatus fue alterado.");
-            }
-        }
-        return res;
-    }
-
-    /**
-     * Construye dinámicamente la estructura SQL del update basada en los deltas
-     * detectados.
-     */
-    public String getQueryUpdate(Map<String, Object> map) {
-        if (map == null || map.isEmpty()) {
-            throw new IllegalArgumentException("El mapa de deltas no contiene elementos para actualizar.");
-        }
-
-        StringBuilder sb = new StringBuilder(150);
-        sb.append("UPDATE cat_street SET ");
-
-        for (Map.Entry<String, Object> entry : map.entrySet()) {
-            String key = entry.getKey();
-            // Filtrar llaves estructurales inmutables desde este método
-            if (!"id".equalsIgnoreCase(key) && !"status".equalsIgnoreCase(key) && !"date_register".equalsIgnoreCase(key)) {
-                sb.append(key).append(" = ?,");
-            }
-        }
-
-        if (sb.toString().endsWith("SET ")) {
-            throw new IllegalArgumentException("El mapa solo contiene campos estructurales excluidos.");
-        }
-
-        sb.deleteCharAt(sb.length() - 1);
-        sb.append(" WHERE id = ? AND status = 1");
-
-        return sb.toString();
     }
 
     /**
@@ -171,8 +100,7 @@ public class StreetDAO extends AbstractDAO implements ListComponentDAO<StreetDTO
         String query = "UPDATE cat_street SET status = 3, date_end = CURRENT_TIMESTAMP WHERE id = ? AND status = 1";
         boolean res = false;
         try (PreparedStatement ps = connection.getNewPreparedStatement(query)) {
-            ps.setInt(1, Integer.parseInt(dto.getId()));
-
+            ps.setInt(1, dto.getId());
             int update_rows = ps.executeUpdate();
             res = update_rows != PreparedStatement.EXECUTE_FAILED && update_rows == 1;
 
@@ -181,5 +109,18 @@ public class StreetDAO extends AbstractDAO implements ListComponentDAO<StreetDTO
             }
         }
         return res;
+    }
+
+    public StreetDTO setStreet(ResultSet rs) throws SQLException {
+        StreetDTO dto = new StreetDTO();
+        dto.setId(rs.getInt("id"));
+        dto.setStreet_name(rs.getString("street_name"));
+        dto.setColony_id(rs.getInt("id"));
+        dto.setStatus(rs.getInt("id"));
+        dto.setLast_employee_update(rs.getInt("id"));
+        dto.setDate_update(FuncDAO.getLocalDateTime(rs.getTimestamp("date_update")));
+        dto.setDate_register(FuncDAO.getLocalDateTime(rs.getTimestamp("date_register")));
+        dto.setDate_end(FuncDAO.getLocalDateTime(rs.getTimestamp("date_end")));
+        return dto;
     }
 }

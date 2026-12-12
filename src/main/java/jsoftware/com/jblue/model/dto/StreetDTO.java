@@ -1,8 +1,7 @@
 package jsoftware.com.jblue.model.dto;
 
-import java.util.Map;
-import jsoftware.com.jblue.util.Func;
-import jsoftware.com.jutil.db.JDBMapObject;
+import java.io.Serializable;
+import java.time.LocalDateTime;
 
 /**
  * DTO correspondiente al catálogo de calles (Street).
@@ -15,52 +14,116 @@ import jsoftware.com.jutil.db.JDBMapObject;
  * @since 2025-11-23
  * @version 1.0
  */
-public class StreetDTO extends JDBMapObject {
+public class StreetDTO implements Serializable {
 
-    private static final long serialVersionUID = 1L;
-
-    public StreetDTO(Map<String, Object> map) {
-        super(map);
-    }
+    private int id;
+    private String street_name;
+    private int colony_id;
+    private int status;
+    private int last_employee_update;
+    private LocalDateTime date_update;
+    private LocalDateTime date_register;
+    private LocalDateTime date_end;
 
     public StreetDTO() {
-        // Inicializa con una capacidad de 12 para albergar con holgura los 7 campos,
-        // garantizando eficiencia de carga sin reestructuraciones en memoria.
-        super(12);
+        this.id = -1;
+        this.street_name = null;
+        this.colony_id = -1;
+        this.status = -1;
+        this.last_employee_update = -1;
+        this.date_update = null;
+        this.date_register = null;
+        this.date_end = null;
     }
 
-    // Se omite getId() -> Heredado directamente de JDBMapObject de forma limpia
-    public String getStreetName() {
-        return Func.nullSafeToString(get("street_name"));
+    public int getId() {
+        return id;
     }
 
-    public String getColonyId() {
-        return Func.nullSafeToString(get("colony_id"));
+    public void setId(int id) {
+        this.id = id;
     }
 
-    public String getStatus() {
-        return Func.nullSafeToString(get("status"));
+    public String getStreet_name() {
+        return street_name;
     }
 
-    public String getLastEmployeeUpdate() {
-        return Func.nullSafeToString(get("employee_last_update"));
+    public void setStreet_name(String street_name) {
+        this.street_name = street_name;
     }
 
-    public String getDateUpdate() {
-        return Func.nullSafeToString(get("date_update"));
+    public int getColony_id() {
+        return colony_id;
     }
 
-    public String getDateRegister() {
-        return Func.nullSafeToString(get("date_register"));
+    public void setColony_id(int colony_id) {
+        this.colony_id = colony_id;
     }
 
-    public String getDateEnd() {
-        return Func.nullSafeToString(get("date_end"));
+    public int getStatus() {
+        return status;
+    }
+
+    public void setStatus(int status) {
+        this.status = status;
+    }
+
+    public int getLast_employee_update() {
+        return last_employee_update;
+    }
+
+    public void setLast_employee_update(int last_employee_update) {
+        this.last_employee_update = last_employee_update;
+    }
+
+    public LocalDateTime getDate_update() {
+        return date_update;
+    }
+
+    public void setDate_update(LocalDateTime date_update) {
+        this.date_update = date_update;
+    }
+
+    public LocalDateTime getDate_register() {
+        return date_register;
+    }
+
+    public void setDate_register(LocalDateTime date_register) {
+        this.date_register = date_register;
+    }
+
+    public LocalDateTime getDate_end() {
+        return date_end;
+    }
+
+    public void setDate_end(LocalDateTime date_end) {
+        this.date_end = date_end;
+    }
+
+    @Override
+    public int hashCode() {
+        int hash = 7;
+        hash = 43 * hash + this.id;
+        return hash;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (obj == null) {
+            return false;
+        }
+        if (getClass() != obj.getClass()) {
+            return false;
+        }
+        final StreetDTO other = (StreetDTO) obj;
+        return this.id == other.id;
     }
 
     @Override
     public String toString() {
-        // Asegura una impresión limpia en los logs de Log4j2 previniendo excepciones nulas
-        return getStreetName();
+        return getStreet_name();
     }
 }
